@@ -26,8 +26,8 @@ snake_update:
     jg .shift_loop
 
 .skip_shift:
-    mov ax, [rsi + 0] ; head.x
-    mov bx, [rsi + 2] ; head.y
+    mov ax, [rsi + 0]
+    mov bx, [rsi + 2]
     mov ecx, [rsi + 3076]
     cmp ecx, 0
     je .move_up

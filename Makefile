@@ -1,35 +1,33 @@
-BUILD_DIR = build
-EXECUTABLE = $(BUILD_DIR)/snake
+ASM      := nasm
+ASMFLAGS := -f elf64 -g -F dwarf
+CFLAGS   := -std=c17 -Wall -Wextra -g -Iinclude
+LDLIBS   := -lSDL2
 
-C_SOURCE = main.c
+APP   := src/main.c
+LOGIC := src/state.asm src/snake.asm src/food.asm src/collision.asm src/game.asm
 
-ASM_SOURCES = asm/collision.asm asm/food.asm asm/game.asm asm/snake.asm asm/state.asm
+.PHONY: all run test clean
+all: build/snake
 
-ASM_OBJECTS = $(ASM_SOURCES:asm/%.asm=$(BUILD_DIR)/%.o)
-C_OBJECT = $(BUILD_DIR)/main.o
+build/snake: $(APP:%=build/%.o) $(LOGIC:%=build/%.o)
+	$(CC) $^ -o $@ $(LDLIBS)
 
-C_FLAGS = -std=c11 -O2 -Iinclude
-SDL_FLAGS = $(shell sdl2-config --cflags)
-SDL_LIBS = $(shell sdl2-config --libs)
+build/test_logic: build/tests/test_logic.c.o $(LOGIC:%=build/%.o)
+	$(CC) $^ -o $@
 
-ASM_FLAGS = -f elf64
+build/%.c.o: %.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -c $< -o $@
 
-all: $(EXECUTABLE)
-
-$(BUILD_DIR):
-	mkdir -p $(BUILD_DIR)
-
-$(BUILD_DIR)/%.o: asm/%.asm | $(BUILD_DIR)
-	nasm $(ASM_FLAGS) $< -o $@
-
-$(BUILD_DIR)/main.o: $(C_SOURCE) | $(BUILD_DIR)
-	gcc $(C_FLAGS) $(SDL_FLAGS) -c $< -o $@
-
-$(EXECUTABLE): $(ASM_OBJECTS) $(C_OBJECT)
-	gcc $^ -o $@ $(SDL_LIBS)
+build/%.asm.o: %.asm
+	@mkdir -p $(@D)
+	$(ASM) $(ASMFLAGS) $< -o $@
 
 run: all
-	./$(EXECUTABLE)
+	./build/snake
+
+test: build/test_logic
+	./build/test_logic
 
 clean:
-	rm -rf $(BUILD_DIR)
+	$(RM) -r build

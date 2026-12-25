@@ -18,7 +18,7 @@ food_spawn:
     lea rsi, [rel game_state_data]
 
 .retry:
-    call lcg_random ; resultado vem em eax
+    call lcg_random
     xor edx, edx
     mov ecx, 32
     div ecx
@@ -28,7 +28,7 @@ food_spawn:
     mov ecx, 24
     div ecx
     mov r9d, edx
-    mov ecx, [rsi + 3072] ; snake_length (uint32)
+    mov ecx, [rsi + 3072]
     lea rdi, [rsi]
     xor r10d, r10d
 
@@ -36,8 +36,8 @@ food_spawn:
     cmp r10d, ecx
     jge .valid_position
     lea r11, [r10*4]
-    movsx eax, word [rdi + r11]       ; x do segmento
-    movsx ebx, word [rdi + r11 + 2]   ; y do segmento
+    movsx eax, word [rdi + r11]
+    movsx ebx, word [rdi + r11 + 2]
     cmp eax, r8d
     jne .next
     cmp ebx, r9d
