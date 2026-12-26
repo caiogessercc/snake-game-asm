@@ -1,30 +1,31 @@
+%include "state.inc"
+
 extern game_state_data
 
+global collision_check
+
 section .text
-    global collision_check
 
 collision_check:
     lea rsi, [rel game_state_data]
-    movsx eax, word [rsi + 0]
-    movsx edx, word [rsi + 2]
+    movsx eax, word [rsi + game.body]       ; x da cabeça
+    movsx edx, word [rsi + game.body + 2]   ; y da cabeça
     test eax, eax
     jl .game_over
-    cmp eax, 32
+    cmp eax, GRID_WIDTH
     jge .game_over
     test edx, edx
     jl .game_over
-    cmp edx, 24
+    cmp edx, GRID_HEIGHT
     jge .game_over
-    mov ecx, [rsi + 3072]
+    mov ecx, [rsi + game.length]
     cmp ecx, 1
     jle .no_collision
-    lea rdi, [rsi]
-    mov r8d, 1
+    mov r8d, 1                              ; começa depois da cabeça
 
 .self_collision_loop:
-    lea r9, [r8*4]
-    movsx r10d, word [rdi + r9]
-    movsx r11d, word [rdi + r9 + 2]
+    movsx r10d, word [rsi + r8 * POSITION_SIZE]
+    movsx r11d, word [rsi + r8 * POSITION_SIZE + 2]
     cmp r10d, eax
     jne .next
     cmp r11d, edx
@@ -40,5 +41,7 @@ collision_check:
     ret
 
 .game_over:
-    mov dword [rsi + 3096], 2
+    mov dword [rsi + game.state], STATE_GAME_OVER
     ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits

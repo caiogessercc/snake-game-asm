@@ -1,66 +1,67 @@
+%include "state.inc"
+
 extern game_state_data
-extern snake_update
-extern collision_check
-extern food_spawn
-extern food_check
+extern snake_update, collision_check, food_spawn, food_check
+
+global game_init, game_update, game_set_input
 
 section .text
-    global game_init
-    global game_update
-    global game_set_input
 
 game_init:
     lea rsi, [rel game_state_data]
-    mov dword [rsi + 3072], 1
-    mov word [rsi + 0], 16
-    mov word [rsi + 2], 12
-    mov dword [rsi + 3076], 3
-    mov dword [rsi + 3080], 3
-    mov dword [rsi + 3100], 0
-    mov dword [rsi + 3096], 0
+    mov dword [rsi + game.length], 1
+    mov word [rsi + game.body], GRID_WIDTH / 2          ; x
+    mov word [rsi + game.body + 2], GRID_HEIGHT / 2     ; y
+    mov dword [rsi + game.direction], DIR_RIGHT
+    mov dword [rsi + game.next_dir], DIR_RIGHT
+    mov dword [rsi + game.score], 0
+    mov dword [rsi + game.state], STATE_RUNNING
     call food_spawn
     ret
 
+; parâmetro: edi DIR_*
+; A meia-volta é comparada com a direção já aplicada, e não com a pedida,
+; para que duas teclas no mesmo tick não virem a cobra sobre si mesma.
 game_set_input:
     lea rsi, [rel game_state_data]
-    cmp edi, 0
+    cmp edi, DIR_UP
     jl .end
-    cmp edi, 3
+    cmp edi, DIR_RIGHT
     jg .end
-    mov eax, [rsi + 3076]
-    cmp eax, 0
+    mov eax, [rsi + game.direction]
+    cmp eax, DIR_UP
     jne .check_down
-    cmp edi, 1
+    cmp edi, DIR_DOWN
     je .end
 
 .check_down:
-    cmp eax, 1
+    cmp eax, DIR_DOWN
     jne .check_left
-    cmp edi, 0
+    cmp edi, DIR_UP
     je .end
 
 .check_left:
-    cmp eax, 2
+    cmp eax, DIR_LEFT
     jne .check_right
-    cmp edi, 3
+    cmp edi, DIR_RIGHT
     je .end
 
 .check_right:
-    cmp eax, 3
+    cmp eax, DIR_RIGHT
     jne .set_input
-    cmp edi, 2
+    cmp edi, DIR_LEFT
     je .end
 
 .set_input:
-    mov [rsi + 3080], edi
+    mov [rsi + game.next_dir], edi
 
 .end:
     ret
 
+; mover, depois comer, depois validar a nova cabeça.
 game_update:
     lea rsi, [rel game_state_data]
-    mov eax, [rsi + 3096]
-    cmp eax, 2
+    cmp dword [rsi + game.state], STATE_GAME_OVER
     je .end
     call snake_update
     call food_check
@@ -68,3 +69,5 @@ game_update:
 
 .end:
     ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits

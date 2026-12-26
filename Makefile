@@ -1,5 +1,5 @@
 ASM      := nasm
-ASMFLAGS := -f elf64 -g -F dwarf
+ASMFLAGS := -f elf64 -g -F dwarf -Iinclude/
 CFLAGS   := -std=c17 -Wall -Wextra -g -Iinclude
 LDLIBS   := -lSDL2
 
