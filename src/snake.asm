@@ -4,6 +4,9 @@ extern game_state_data
 
 global snake_update, snake_grow
 
+section .bss
+    freed_cell: resd 1                  ; onde a cauda estava antes do último movimento
+
 section .text
 
 ; Aplica a direção pedida e move a cobra uma célula.
@@ -13,6 +16,8 @@ snake_update:
     mov eax, [rsi + game.next_dir]
     mov [rsi + game.direction], eax
     mov ecx, [rsi + game.length]
+    mov eax, [rsi + rcx * POSITION_SIZE - POSITION_SIZE]
+    mov [rel freed_cell], eax           ; salva a cauda antes que ela se mova
     cmp ecx, 1
     jle .move_head
     dec ecx                             ; índice da cauda
@@ -62,12 +67,12 @@ snake_update:
     pop rbx
     ret
 
-; Acrescenta um segmento sobre a cauda atual; ele se separa no próximo tick.
-; length < SNAKE_MAX_LENGTH.
+; Cresce ocupando a célula que a cauda acabou de deixar.
+; Chamar somente depois de snake_update, com length < SNAKE_MAX_LENGTH.
 snake_grow:
     lea rsi, [rel game_state_data]
     mov ecx, [rsi + game.length]
-    mov eax, [rsi + rcx * POSITION_SIZE - POSITION_SIZE]
+    mov eax, [rel freed_cell]
     mov [rsi + rcx * POSITION_SIZE], eax
     inc dword [rsi + game.length]
     ret
