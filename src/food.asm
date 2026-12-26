@@ -62,16 +62,21 @@ food_spawn:
     pop rbx
     ret
 
+; Verifica se a cobra comeu a comida, e se sim, pontua, cresce e sorteia outra.
 food_check:
     lea rsi, [rel game_state_data]
     mov eax, [rsi + game.body]          ; x e y comparados de uma só vez
     cmp eax, [rsi + game.food]
     jne .end
-    cmp dword [rsi + game.length], SNAKE_MAX_LENGTH
-    jge .end
     inc dword [rsi + game.score]
     call snake_grow
+    cmp dword [rsi + game.length], SNAKE_MAX_LENGTH
+    je .board_full
     call food_spawn
+    ret
+
+.board_full:                            ; sem célula livre: fim de jogo (vitória)
+    mov dword [rsi + game.state], STATE_GAME_OVER
 
 .end:
     ret
