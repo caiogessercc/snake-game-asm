@@ -1,6 +1,7 @@
 %include "state.inc"
 
 extern game_state_data
+extern snake_grow
 
 section .data
     rng_seed dd 123456789
@@ -60,19 +61,12 @@ food_spawn:
 
 food_check:
     lea rsi, [rel game_state_data]
-    movsx eax, word [rsi + 0]
-    movsx ebx, word [rsi + 2]
-    movsx ecx, word [rsi + 3084]
-    movsx edx, word [rsi + 3086]
-    cmp eax, ecx
+    mov eax, [rsi + game.body]          ; x e y comparados de uma só vez
+    cmp eax, [rsi + game.food]
     jne .end
-    cmp ebx, edx
-    jne .end
-    mov r8d, [rsi + 3072]
-    cmp r8d, 768
+    cmp dword [rsi + game.length], SNAKE_MAX_LENGTH
     jge .end
-    inc r8d
-    mov [rsi + 3072], r8d
+    call snake_grow
     call food_spawn
 
 .end:

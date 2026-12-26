@@ -2,7 +2,7 @@
 
 extern game_state_data
 
-global snake_update
+global snake_update, snake_grow
 
 section .text
 
@@ -60,6 +60,16 @@ snake_update:
 
 .done:
     pop rbx
+    ret
+
+; Acrescenta um segmento sobre a cauda atual; ele se separa no próximo tick.
+; length < SNAKE_MAX_LENGTH.
+snake_grow:
+    lea rsi, [rel game_state_data]
+    mov ecx, [rsi + game.length]
+    mov eax, [rsi + rcx * POSITION_SIZE - POSITION_SIZE]
+    mov [rsi + rcx * POSITION_SIZE], eax
+    inc dword [rsi + game.length]
     ret
 
 section .note.GNU-stack noalloc noexec nowrite progbits
