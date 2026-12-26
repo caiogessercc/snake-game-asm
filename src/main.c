@@ -1,4 +1,5 @@
 #include "constants.h"
+#include "input.h"
 #include "snake.h"
 #include <SDL2/SDL.h>
 #include <stdbool.h>
@@ -13,7 +14,6 @@
 typedef struct {
     SDL_Window *window;
     SDL_Renderer *renderer;
-    bool running;
 } application_context;
 
 static bool app_init(application_context *app) {
@@ -23,13 +23,8 @@ static bool app_init(application_context *app) {
     }
 
     app->window = SDL_CreateWindow(
-        "Snake ASM + C",
-        SDL_WINDOWPOS_CENTERED,
-        SDL_WINDOWPOS_CENTERED,
-        WINDOW_WIDTH,
-        WINDOW_HEIGHT,
-        SDL_WINDOW_SHOWN
-    );
+        "Snake ASM + C", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, WINDOW_WIDTH,
+        WINDOW_HEIGHT, SDL_WINDOW_SHOWN);
 
     if (!app->window) {
         fprintf(stderr, "SDL_CreateWindow failed: %s\n", SDL_GetError());
@@ -43,62 +38,19 @@ static bool app_init(application_context *app) {
         return false;
     }
 
-    app->running = true;
     return true;
 }
 
 static void app_destroy(application_context *app) {
-    if (app->renderer)
+    if (app->renderer) {
         SDL_DestroyRenderer(app->renderer);
-    if (app->window)
-        SDL_DestroyWindow(app->window);
-    SDL_Quit();
-}
-
-static void handle_input(application_context *app) {
-    SDL_Event event;
-
-    while (SDL_PollEvent(&event)) {
-        switch (event.type) {
-            case SDL_QUIT:
-                app->running = false;
-                break;
-
-            case SDL_KEYDOWN:
-                switch (event.key.keysym.sym) {
-                    case SDLK_ESCAPE:
-                        app->running = false;
-                        break;
-
-                    case SDLK_UP:
-                        game_set_input(DIRECTION_UP);
-                        break;
-
-                    case SDLK_DOWN:
-                        game_set_input(DIRECTION_DOWN);
-                        break;
-
-                    case SDLK_LEFT:
-                        game_set_input(DIRECTION_LEFT);
-                        break;
-
-                    case SDLK_RIGHT:
-                        game_set_input(DIRECTION_RIGHT);
-                        break;
-
-                    case SDLK_p:
-                        game_set_input(INPUT_PAUSE);
-                        break;
-
-                    default:
-                        break;
-                }
-                break;
-
-            default:
-                break;
-        }
     }
+
+    if (app->window) {
+        SDL_DestroyWindow(app->window);
+    }
+
+    SDL_Quit();
 }
 
 static void render(application_context *app) {
@@ -107,22 +59,16 @@ static void render(application_context *app) {
     SDL_SetRenderDrawColor(app->renderer, 0, 0, 0, 255);
     SDL_RenderClear(app->renderer);
     SDL_Rect food_rect = {
-        state->food_position.x * TILE_SIZE,
-        state->food_position.y * TILE_SIZE,
-        TILE_SIZE,
-        TILE_SIZE
-    };
+        state->food_position.x * TILE_SIZE, state->food_position.y * TILE_SIZE, TILE_SIZE,
+        TILE_SIZE};
     SDL_SetRenderDrawColor(app->renderer, 255, 0, 0, 255);
     SDL_RenderFillRect(app->renderer, &food_rect);
     SDL_SetRenderDrawColor(app->renderer, 0, 255, 0, 255);
 
     for (uint32_t i = 0; i < state->snake_length; i++) {
         SDL_Rect rect = {
-            state->snake_body[i].x * TILE_SIZE,
-            state->snake_body[i].y * TILE_SIZE,
-            TILE_SIZE,
-            TILE_SIZE
-        };
+            state->snake_body[i].x * TILE_SIZE, state->snake_body[i].y * TILE_SIZE, TILE_SIZE,
+            TILE_SIZE};
         SDL_RenderFillRect(app->renderer, &rect);
     }
 
@@ -132,8 +78,7 @@ static void render(application_context *app) {
 static void game_loop(application_context *app) {
     uint32_t last_tick = SDL_GetTicks();
 
-    while (app->running) {
-        handle_input(app);
+    while (input_handle_events()) {
         uint32_t current = SDL_GetTicks();
 
         if (current - last_tick >= GAME_TICK_INTERVAL_MS) {
