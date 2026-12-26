@@ -1,3 +1,5 @@
+%include "state.inc"
+
 extern game_state_data
 
 section .data
@@ -14,30 +16,32 @@ lcg_random:
     mov [rel rng_seed], eax
     ret
 
+; Sorteia até achar uma célula livre.
+; a cobra não ocupa o tabuleiro inteiro (senão não termina).
 food_spawn:
+    push rbx
     lea rsi, [rel game_state_data]
 
 .retry:
     call lcg_random
     xor edx, edx
-    mov ecx, 32
+    mov ecx, GRID_WIDTH
     div ecx
-    mov r8d, edx
+    mov r8d, edx                        ; x = resto
     call lcg_random
     xor edx, edx
-    mov ecx, 24
+    mov ecx, GRID_HEIGHT
     div ecx
-    mov r9d, edx
-    mov ecx, [rsi + 3072]
-    lea rdi, [rsi]
+    mov r9d, edx                        ; y = resto
+    mov ecx, [rsi + game.length]
     xor r10d, r10d
 
+    ; Busca linear: o corpo não está ordenado.
 .check_loop:
     cmp r10d, ecx
     jge .valid_position
-    lea r11, [r10*4]
-    movsx eax, word [rdi + r11]
-    movsx ebx, word [rdi + r11 + 2]
+    movsx eax, word [rsi + r10 * POSITION_SIZE]
+    movsx ebx, word [rsi + r10 * POSITION_SIZE + 2]
     cmp eax, r8d
     jne .next
     cmp ebx, r9d
@@ -49,8 +53,9 @@ food_spawn:
     jmp .check_loop
 
 .valid_position:
-    mov word [rsi + 3084], r8w
-    mov word [rsi + 3086], r9w
+    mov word [rsi + game.food], r8w
+    mov word [rsi + game.food + 2], r9w
+    pop rbx
     ret
 
 food_check:
@@ -72,3 +77,5 @@ food_check:
 
 .end:
     ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
