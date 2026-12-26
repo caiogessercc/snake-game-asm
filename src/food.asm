@@ -66,6 +66,7 @@ food_check:
     jne .end
     cmp dword [rsi + game.length], SNAKE_MAX_LENGTH
     jge .end
+    inc dword [rsi + game.score]
     call snake_grow
     call food_spawn
 
