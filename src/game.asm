@@ -1,7 +1,7 @@
 %include "state.inc"
 
 extern game_state_data
-extern snake_update, collision_check, food_spawn, food_check
+extern snake_update, collision_check, food_seed, food_spawn, food_check
 
 global game_init, game_update, game_set_input
 
@@ -16,6 +16,7 @@ game_init:
     mov dword [rsi + game.next_dir], DIR_RIGHT
     mov dword [rsi + game.score], 0
     mov dword [rsi + game.state], STATE_RUNNING
+    call food_seed
     call food_spawn
     ret
 

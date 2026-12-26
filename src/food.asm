@@ -9,6 +9,13 @@ section .data
 section .text
     global food_spawn
     global food_check
+    global food_seed
+
+; Usa o contador de ciclos da CPU para variar a sequência a cada partida.
+food_seed:
+    rdtsc
+    mov [rel rng_seed], eax
+    ret
 
 ; Gerador congruencial linear (módulo 2^32).
 ; retorna: eax os 16 bits altos: os baixos se repetem em ciclos curtos.
