@@ -1,4 +1,5 @@
 %include "state.inc"
+default rel
 
 extern game_state_data
 
@@ -7,9 +8,9 @@ global collision_check
 section .text
 
 collision_check:
-    lea rsi, [rel game_state_data]
-    movsx eax, word [rsi + game.body]       ; x da cabeça
-    movsx edx, word [rsi + game.body + 2]   ; y da cabeça
+    lea rsi, [game_state_data]
+    movsx eax, word [rsi + game.body]               ; x da cabeça
+    movsx edx, word [rsi + game.body + POSITION_Y]  ; y da cabeça
     test eax, eax
     jl .game_over
     cmp eax, GRID_WIDTH
@@ -21,11 +22,11 @@ collision_check:
     mov ecx, [rsi + game.length]
     cmp ecx, 1
     jle .no_collision
-    mov r8d, 1                              ; começa depois da cabeça
+    mov r8d, 1                                      ; começa depois da cabeça
 
 .self_collision_loop:
     movsx r10d, word [rsi + r8 * POSITION_SIZE]
-    movsx r11d, word [rsi + r8 * POSITION_SIZE + 2]
+    movsx r11d, word [rsi + r8 * POSITION_SIZE + POSITION_Y]
     cmp r10d, eax
     jne .next
     cmp r11d, edx

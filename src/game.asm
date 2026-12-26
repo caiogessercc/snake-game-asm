@@ -1,4 +1,5 @@
 %include "state.inc"
+default rel
 
 extern game_state_data
 extern snake_update, collision_check, food_seed, food_spawn, food_check
@@ -8,10 +9,10 @@ global game_init, game_update, game_set_input
 section .text
 
 game_init:
-    lea rsi, [rel game_state_data]
+    lea rsi, [game_state_data]
     mov dword [rsi + game.length], 1
-    mov word [rsi + game.body], GRID_WIDTH / 2          ; x
-    mov word [rsi + game.body + 2], GRID_HEIGHT / 2     ; y
+    mov word [rsi + game.body], GRID_WIDTH / 2                  ; x
+    mov word [rsi + game.body + POSITION_Y], GRID_HEIGHT / 2    ; y
     mov dword [rsi + game.direction], DIR_RIGHT
     mov dword [rsi + game.next_dir], DIR_RIGHT
     mov dword [rsi + game.score], 0
@@ -20,13 +21,13 @@ game_init:
     call food_spawn
     ret
 
-; parâmetro: edi DIR_*
+; parâmetro: edi DIR_* ou INPUT_PAUSE
 ; A meia-volta é comparada com a direção já aplicada, e não com a pedida,
 ; para que duas teclas no mesmo tick não virem a cobra sobre si mesma.
 game_set_input:
     cmp edi, INPUT_PAUSE
     je toggle_pause
-    lea rsi, [rel game_state_data]
+    lea rsi, [game_state_data]
     cmp edi, DIR_UP
     jl .end
     cmp edi, DIR_RIGHT
@@ -63,7 +64,7 @@ game_set_input:
 
 ; Alterna entre rodando e pausado.
 toggle_pause:
-    lea rsi, [rel game_state_data]
+    lea rsi, [game_state_data]
     cmp dword [rsi + game.state], STATE_GAME_OVER
     je .end
     xor dword [rsi + game.state], STATE_RUNNING ^ STATE_PAUSED
@@ -72,7 +73,7 @@ toggle_pause:
 
 ; mover, depois comer, depois validar a nova cabeça.
 game_update:
-    lea rsi, [rel game_state_data]
+    lea rsi, [game_state_data]
     cmp dword [rsi + game.state], STATE_RUNNING
     jne .end
     call snake_update

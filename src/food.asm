@@ -1,4 +1,5 @@
 %include "state.inc"
+default rel
 
 extern game_state_data
 extern snake_grow
@@ -14,24 +15,24 @@ section .text
 ; Usa o contador de ciclos da CPU para variar a sequência a cada partida.
 food_seed:
     rdtsc
-    mov [rel rng_seed], eax
+    mov [rng_seed], eax
     ret
 
 ; Gerador congruencial linear (módulo 2^32).
 ; retorna: eax os 16 bits altos: os baixos se repetem em ciclos curtos.
 lcg_random:
-    mov eax, [rel rng_seed]
+    mov eax, [rng_seed]
     imul eax, eax, 1103515245
     add eax, 12345
-    mov [rel rng_seed], eax             ; o estado guarda os 32 bits
+    mov [rng_seed], eax                 ; o estado guarda os 32 bits
     shr eax, 16
     ret
 
 ; Sorteia até achar uma célula livre.
-; a cobra não ocupa o tabuleiro inteiro (senão não termina).
+; Pré-condição: a cobra não ocupa o tabuleiro inteiro (senão não termina).
 food_spawn:
     push rbx
-    lea rsi, [rel game_state_data]
+    lea rsi, [game_state_data]
 
 .retry:
     call lcg_random
@@ -52,7 +53,7 @@ food_spawn:
     cmp r10d, ecx
     jge .valid_position
     movsx eax, word [rsi + r10 * POSITION_SIZE]
-    movsx ebx, word [rsi + r10 * POSITION_SIZE + 2]
+    movsx ebx, word [rsi + r10 * POSITION_SIZE + POSITION_Y]
     cmp eax, r8d
     jne .next
     cmp ebx, r9d
@@ -65,13 +66,13 @@ food_spawn:
 
 .valid_position:
     mov word [rsi + game.food], r8w
-    mov word [rsi + game.food + 2], r9w
+    mov word [rsi + game.food + POSITION_Y], r9w
     pop rbx
     ret
 
 ; Verifica se a cobra comeu a comida, e se sim, pontua, cresce e sorteia outra.
 food_check:
-    lea rsi, [rel game_state_data]
+    lea rsi, [game_state_data]
     mov eax, [rsi + game.body]          ; x e y comparados de uma só vez
     cmp eax, [rsi + game.food]
     jne .end

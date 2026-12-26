@@ -1,4 +1,5 @@
 %include "state.inc"
+default rel
 
 extern game_state_data
 
@@ -12,12 +13,12 @@ section .text
 ; Aplica a direção pedida e move a cobra uma célula.
 snake_update:
     push rbx                            ; rbx pertence a quem chamou
-    lea rsi, [rel game_state_data]
+    lea rsi, [game_state_data]
     mov eax, [rsi + game.next_dir]
     mov [rsi + game.direction], eax
     mov ecx, [rsi + game.length]
     mov eax, [rsi + rcx * POSITION_SIZE - POSITION_SIZE]
-    mov [rel freed_cell], eax           ; salva a cauda antes que ela se mova
+    mov [freed_cell], eax               ; salva a cauda antes que ela se mova
     cmp ecx, 1
     jle .move_head
     dec ecx                             ; índice da cauda
@@ -31,8 +32,8 @@ snake_update:
     jnz .shift_loop
 
 .move_head:
-    mov ax, [rsi + game.body]           ; x
-    mov bx, [rsi + game.body + 2]       ; y
+    mov ax, [rsi + game.body]                   ; x
+    mov bx, [rsi + game.body + POSITION_Y]      ; y
     mov ecx, [rsi + game.direction]
     cmp ecx, DIR_UP
     je .move_up
@@ -61,7 +62,7 @@ snake_update:
 
 .store_head:
     mov [rsi + game.body], ax
-    mov [rsi + game.body + 2], bx
+    mov [rsi + game.body + POSITION_Y], bx
 
 .done:
     pop rbx
@@ -70,9 +71,9 @@ snake_update:
 ; Cresce ocupando a célula que a cauda acabou de deixar.
 ; Chamar somente depois de snake_update, com length < SNAKE_MAX_LENGTH.
 snake_grow:
-    lea rsi, [rel game_state_data]
+    lea rsi, [game_state_data]
     mov ecx, [rsi + game.length]
-    mov eax, [rel freed_cell]
+    mov eax, [freed_cell]
     mov [rsi + rcx * POSITION_SIZE], eax
     inc dword [rsi + game.length]
     ret

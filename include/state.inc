@@ -6,6 +6,7 @@
 %define GRID_HEIGHT         24
 %define SNAKE_MAX_LENGTH    (GRID_WIDTH * GRID_HEIGHT)
 %define POSITION_SIZE       4           ; int16 x + int16 y
+%define POSITION_Y          2           ; offset de y dentro da posição
 
 %define DIR_UP              0
 %define DIR_DOWN            1
