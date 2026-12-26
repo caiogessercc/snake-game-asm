@@ -10,11 +10,14 @@ section .text
     global food_spawn
     global food_check
 
+; Gerador congruencial linear (módulo 2^32).
+; retorna: eax os 16 bits altos: os baixos se repetem em ciclos curtos.
 lcg_random:
     mov eax, [rel rng_seed]
     imul eax, eax, 1103515245
     add eax, 12345
-    mov [rel rng_seed], eax
+    mov [rel rng_seed], eax             ; o estado guarda os 32 bits
+    shr eax, 16
     ret
 
 ; Sorteia até achar uma célula livre.
