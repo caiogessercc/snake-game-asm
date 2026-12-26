@@ -11,6 +11,7 @@
 %define DIR_DOWN            1
 %define DIR_LEFT            2
 %define DIR_RIGHT           3
+%define INPUT_PAUSE         5
 
 %define STATE_RUNNING       0
 %define STATE_PAUSED        1

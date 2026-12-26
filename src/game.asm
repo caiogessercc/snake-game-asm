@@ -24,6 +24,8 @@ game_init:
 ; A meia-volta é comparada com a direção já aplicada, e não com a pedida,
 ; para que duas teclas no mesmo tick não virem a cobra sobre si mesma.
 game_set_input:
+    cmp edi, INPUT_PAUSE
+    je toggle_pause
     lea rsi, [rel game_state_data]
     cmp edi, DIR_UP
     jl .end
@@ -59,11 +61,20 @@ game_set_input:
 .end:
     ret
 
-; mover, depois comer, depois validar a nova cabeça.
-game_update:
+; Alterna entre rodando e pausado.
+toggle_pause:
     lea rsi, [rel game_state_data]
     cmp dword [rsi + game.state], STATE_GAME_OVER
     je .end
+    xor dword [rsi + game.state], STATE_RUNNING ^ STATE_PAUSED
+.end:
+    ret
+
+; mover, depois comer, depois validar a nova cabeça.
+game_update:
+    lea rsi, [rel game_state_data]
+    cmp dword [rsi + game.state], STATE_RUNNING
+    jne .end
     call snake_update
     call food_check
     call collision_check
