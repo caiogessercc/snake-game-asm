@@ -2,7 +2,7 @@
 default rel
 
 extern game_state_data
-extern snake_grow
+extern snake_grow, snake_occupies
 
 section .data
     rng_seed dd 123456789
@@ -31,42 +31,28 @@ lcg_random:
 ; Sorteia até achar uma célula livre.
 ; Pré-condição: a cobra não ocupa o tabuleiro inteiro (senão não termina).
 food_spawn:
-    push rbx
-    lea rsi, [game_state_data]
+    push rbx                            ; ebx guarda a posição sorteada
 
 .retry:
     call lcg_random
     xor edx, edx
     mov ecx, GRID_WIDTH
     div ecx
-    mov r8d, edx                        ; x = resto
+    mov ebx, edx                        ; x na metade baixa
     call lcg_random
     xor edx, edx
     mov ecx, GRID_HEIGHT
     div ecx
-    mov r9d, edx                        ; y = resto
-    mov ecx, [rsi + game.length]
-    xor r10d, r10d
+    shl edx, 16
+    or ebx, edx                         ; y na metade alta
 
-    ; Busca linear: o corpo não está ordenado.
-.check_loop:
-    cmp r10d, ecx
-    jge .valid_position
-    movsx eax, word [rsi + r10 * POSITION_SIZE]
-    movsx ebx, word [rsi + r10 * POSITION_SIZE + POSITION_Y]
-    cmp eax, r8d
-    jne .next
-    cmp ebx, r9d
-    jne .next
-    jmp .retry
+    mov edi, ebx
+    xor esi, esi                        ; testa desde a cabeça
+    call snake_occupies
+    test eax, eax
+    jnz .retry
 
-.next:
-    inc r10d
-    jmp .check_loop
-
-.valid_position:
-    mov word [rsi + game.food], r8w
-    mov word [rsi + game.food + POSITION_Y], r9w
+    mov [game_state_data + game.food], ebx
     pop rbx
     ret
 

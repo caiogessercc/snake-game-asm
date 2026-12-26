@@ -3,7 +3,7 @@ default rel
 
 extern game_state_data
 
-global snake_update, snake_grow
+global snake_update, snake_grow, snake_occupies
 
 section .rodata
     ; (dx, dy) de cada direção, na mesma ordem dos valores DIR_*
@@ -54,6 +54,24 @@ snake_grow:
     mov eax, [freed_cell]
     mov [rsi + rcx * POSITION_SIZE], eax
     inc dword [rsi + game.length]
+    ret
+
+; parâmetros: edi posição (x e y juntos), esi índice do primeiro segmento a testar
+; retorna: eax 1 se algum segmento, daquele índice até a cauda, está na posição
+snake_occupies:
+    lea rdx, [game_state_data]
+.next:
+    cmp esi, [rdx + game.length]
+    jae .free
+    cmp [rdx + game.body + rsi * POSITION_SIZE], edi
+    je .occupied
+    inc esi
+    jmp .next
+.free:
+    xor eax, eax
+    ret
+.occupied:
+    mov eax, 1
     ret
 
 section .note.GNU-stack noalloc noexec nowrite progbits
