@@ -1,5 +1,6 @@
 #include "constants.h"
 #include "input.h"
+#include "render.h"
 #include "snake.h"
 #include <SDL2/SDL.h>
 #include <stdbool.h>
@@ -7,7 +8,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define TILE_SIZE 20
 #define WINDOW_WIDTH (GRID_WIDTH * TILE_SIZE)
 #define WINDOW_HEIGHT (GRID_HEIGHT * TILE_SIZE)
 
@@ -53,28 +53,6 @@ static void app_destroy(application_context *app) {
     SDL_Quit();
 }
 
-static void render(application_context *app) {
-    const game_state_data_t *state = game_get_state();
-
-    SDL_SetRenderDrawColor(app->renderer, 0, 0, 0, 255);
-    SDL_RenderClear(app->renderer);
-    SDL_Rect food_rect = {
-        state->food_position.x * TILE_SIZE, state->food_position.y * TILE_SIZE, TILE_SIZE,
-        TILE_SIZE};
-    SDL_SetRenderDrawColor(app->renderer, 255, 0, 0, 255);
-    SDL_RenderFillRect(app->renderer, &food_rect);
-    SDL_SetRenderDrawColor(app->renderer, 0, 255, 0, 255);
-
-    for (uint32_t i = 0; i < state->snake_length; i++) {
-        SDL_Rect rect = {
-            state->snake_body[i].x * TILE_SIZE, state->snake_body[i].y * TILE_SIZE, TILE_SIZE,
-            TILE_SIZE};
-        SDL_RenderFillRect(app->renderer, &rect);
-    }
-
-    SDL_RenderPresent(app->renderer);
-}
-
 static void game_loop(application_context *app) {
     uint32_t last_tick = SDL_GetTicks();
 
@@ -89,7 +67,7 @@ static void game_loop(application_context *app) {
             last_tick = current;
         }
 
-        render(app);
+        render_frame(app->renderer);
         SDL_Delay(1);
     }
 }
