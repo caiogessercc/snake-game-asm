@@ -31,3 +31,6 @@ test: build/test_logic
 
 clean:
 	$(RM) -r build
+
+$(LOGIC:%=build/%.o): $(wildcard include/*.inc)
+$(APP:%=build/%.o) build/tests/test_logic.c.o: $(wildcard include/*.h)
