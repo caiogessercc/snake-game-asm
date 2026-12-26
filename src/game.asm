@@ -27,38 +27,13 @@ game_init:
 game_set_input:
     cmp edi, INPUT_PAUSE
     je toggle_pause
-    lea rsi, [game_state_data]
-    cmp edi, DIR_UP
-    jl .end
     cmp edi, DIR_RIGHT
-    jg .end
-    mov eax, [rsi + game.direction]
-    cmp eax, DIR_UP
-    jne .check_down
-    cmp edi, DIR_DOWN
+    ja .end                             ; sem sinal: também barra negativos
+    mov eax, [game_state_data + game.direction]
+    xor eax, 1                          ; oposto: up<->down (0,1), left<->right (2,3)
+    cmp edi, eax
     je .end
-
-.check_down:
-    cmp eax, DIR_DOWN
-    jne .check_left
-    cmp edi, DIR_UP
-    je .end
-
-.check_left:
-    cmp eax, DIR_LEFT
-    jne .check_right
-    cmp edi, DIR_RIGHT
-    je .end
-
-.check_right:
-    cmp eax, DIR_RIGHT
-    jne .set_input
-    cmp edi, DIR_LEFT
-    je .end
-
-.set_input:
-    mov [rsi + game.next_dir], edi
-
+    mov [game_state_data + game.next_dir], edi
 .end:
     ret
 
