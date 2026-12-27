@@ -1,3 +1,5 @@
+; Testar a versão final antes de enviar para o repositório. O código abaixo é apenas um esqueleto, não está completo.
+
 %include "state.inc"
 %include "sdl.inc"
 default rel
