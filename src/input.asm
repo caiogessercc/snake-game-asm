@@ -1,0 +1,59 @@
+%include "state.inc"
+%include "sdl.inc"
+default rel
+
+extern game_set_input
+extern SDL_PollEvent
+
+global input_handle_events
+
+section .rodata
+    align 4
+    ; pares (tecla, comando do jogo)
+    key_bindings:
+        dd SDLK_UP,     DIR_UP
+        dd SDLK_DOWN,   DIR_DOWN
+        dd SDLK_LEFT,   DIR_LEFT
+        dd SDLK_RIGHT,  DIR_RIGHT
+        dd SDLK_p,      INPUT_PAUSE
+    KEY_BINDING_COUNT equ ($ - key_bindings) / 8
+
+section .text
+
+; bool input_handle_events(void)
+; Deve consumir os eventos pendentes. Retornar 0 se o jogador pediu para sair.
+input_handle_events:
+    push rbx                            ; rbx = continuar rodando
+    ;...
+
+.next_event:
+    ;...
+
+.quit:
+    xor ebx, ebx
+    jmp .next_event
+
+.done:
+    ;...
+
+; edi = tecla. Tem que retornar eax 0 se a tecla pede para sair, senão 1.
+handle_key:
+    cmp edi, SDLK_ESCAPE
+    je .quit
+    ;...
+
+.search:
+    ;...
+
+.found:
+    ;...
+
+.keep_running:
+    mov eax, 1
+    ret
+
+.quit:
+    xor eax, eax
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
