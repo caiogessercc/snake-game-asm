@@ -3,16 +3,20 @@ ASMFLAGS := -f elf64 -g -F dwarf -Iinclude/
 CFLAGS   := -std=c17 -Wall -Wextra -g -Iinclude
 LDLIBS   := -lSDL2
 
-APP   := src/main.c src/input.c src/render.c
+APP   := src/main.c src/input.c src/render.asm
 LOGIC := src/state.asm src/snake.asm src/food.asm src/collision.asm src/game.asm
+
+APP_OBJS   := $(APP:%=build/%.o)
+LOGIC_OBJS := $(LOGIC:%=build/%.o)
+TEST_OBJ   := build/tests/test_logic.c.o
 
 .PHONY: all run test clean
 all: build/snake
 
-build/snake: $(APP:%=build/%.o) $(LOGIC:%=build/%.o)
+build/snake: $(APP_OBJS) $(LOGIC_OBJS)
 	$(CC) $^ -o $@ $(LDLIBS)
 
-build/test_logic: build/tests/test_logic.c.o $(LOGIC:%=build/%.o)
+build/test_logic: $(TEST_OBJ) $(LOGIC_OBJS)
 	$(CC) $^ -o $@
 
 build/%.c.o: %.c
@@ -32,5 +36,5 @@ test: build/test_logic
 clean:
 	$(RM) -r build
 
-$(LOGIC:%=build/%.o): $(wildcard include/*.inc)
-$(APP:%=build/%.o) build/tests/test_logic.c.o: $(wildcard include/*.h)
+$(filter %.asm.o,$(APP_OBJS) $(LOGIC_OBJS)): $(wildcard include/*.inc)
+$(filter %.c.o,$(APP_OBJS)) $(TEST_OBJ): $(wildcard include/*.h)
