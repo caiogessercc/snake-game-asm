@@ -45,7 +45,7 @@ input_handle_events:
 
 .quit:
     xor ebx, ebx
-    jmp .next_event                     ; ainda esvazia o resto da fila
+    jmp .next_event                     ; esvazia o resto da fila
 
 .done:
     mov eax, ebx
@@ -61,7 +61,7 @@ handle_key:
     lea rax, [key_bindings]
     mov ecx, KEY_BINDING_COUNT
 
-.search:                                ; busca linear: são só 5 teclas
+.search:
     cmp edi, [rax]
     je .found
     add rax, 8
