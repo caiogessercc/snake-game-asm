@@ -1,5 +1,3 @@
-; Testar a versão final antes de enviar para o repositório. O código abaixo é apenas um esqueleto, não está completo.
-
 %include "state.inc"
 %include "sdl.inc"
 default rel
@@ -23,32 +21,59 @@ section .rodata
 section .text
 
 ; bool input_handle_events(void)
-; Deve consumir os eventos pendentes. Retornar 0 se o jogador pediu para sair.
+; Consome os eventos pendentes. Retorna 0 se o jogador pediu para sair.
 input_handle_events:
     push rbx                            ; rbx = continuar rodando
-    ;...
+    sub rsp, 64                         ; SDL_Event (56 bytes), pilha alinhada
+    mov ebx, 1
 
 .next_event:
-    ;...
+    mov rdi, rsp
+    call SDL_PollEvent wrt ..plt
+    test eax, eax
+    jz .done                            ; fila vazia
+
+    cmp dword [rsp], SDL_QUIT
+    je .quit
+    cmp dword [rsp], SDL_KEYDOWN
+    jne .next_event
+
+    mov edi, [rsp + SDL_EVENT_KEY_SYM]
+    call handle_key
+    test eax, eax
+    jnz .next_event
 
 .quit:
     xor ebx, ebx
-    jmp .next_event
+    jmp .next_event                     ; ainda esvazia o resto da fila
 
 .done:
-    ;...
+    mov eax, ebx
+    add rsp, 64
+    pop rbx
+    ret
 
-; edi = tecla. Tem que retornar eax 0 se a tecla pede para sair, senão 1.
+; edi = tecla. Retorna eax 0 se a tecla pede para sair, senão 1.
 handle_key:
     cmp edi, SDLK_ESCAPE
     je .quit
-    ;...
 
-.search:
-    ;...
+    lea rax, [key_bindings]
+    mov ecx, KEY_BINDING_COUNT
+
+.search:                                ; busca linear: são só 5 teclas
+    cmp edi, [rax]
+    je .found
+    add rax, 8
+    dec ecx
+    jnz .search
+    jmp .keep_running                   ; tecla sem função
 
 .found:
-    ;...
+    mov edi, [rax + 4]
+    sub rsp, 8                          ; alinha a pilha
+    call game_set_input
+    add rsp, 8
 
 .keep_running:
     mov eax, 1
