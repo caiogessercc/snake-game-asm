@@ -1,14 +1,13 @@
 #ifndef SNAKE_CONSTANTS_H
 #define SNAKE_CONSTANTS_H
 
-#include <stdbool.h>
-#include <stddef.h>
 #include <stdint.h>
 
 #define GRID_WIDTH 32
 #define GRID_HEIGHT 24
-
 #define SNAKE_MAX_LENGTH (GRID_WIDTH * GRID_HEIGHT)
+
+#define INPUT_PAUSE 5
 
 typedef struct {
     int16_t x;
@@ -37,15 +36,5 @@ typedef struct {
     game_state_t game_state;
     uint32_t score;
 } game_state_data_t;
-
-#define GAME_TICK_INTERVAL_MS 100
-#define INPUT_NONE 0
-#define INPUT_UP 1
-#define INPUT_DOWN 2
-#define INPUT_LEFT 3
-#define INPUT_RIGHT 4
-#define INPUT_PAUSE 5
-#define INVALID_POSITION -1
-#define IS_POSITION_VALID(x, y) ((x) >= 0 && (x) < GRID_WIDTH && (y) >= 0 && (y) < GRID_HEIGHT)
 
 #endif
