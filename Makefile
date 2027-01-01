@@ -3,7 +3,7 @@ ASMFLAGS := -f elf64 -g -F dwarf -Iinclude/
 CFLAGS   := -std=c17 -Wall -Wextra -g -Iinclude
 LDLIBS   := -lSDL2
 
-APP   := src/main.c src/input.asm src/render.asm
+APP   := src/main.asm src/input.asm src/render.asm
 LOGIC := src/state.asm src/snake.asm src/food.asm src/collision.asm src/game.asm
 
 APP_OBJS   := $(APP:%=build/%.o)
