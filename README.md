@@ -1,109 +1,111 @@
-# Snake Game - C + Assembly
+# Snake Game em Assembly x86-64
 
-Snake Game desenvolvido utilizando C e Assembly. A interface, entrada e loop são feitos em C, enquanto a lógica do jogo (movimento, colisões, geração de comida e estado) é implementada em Assembly. Esse projeto foi desenvolvido com objetivo de aprender mais sobre programação de baixo nível, controle de memória e integração entre C e Assembly.
+Escrito em Assembly (NASM x86-64) com SDL2. Desenvolvi esse projeto para estudar programação de baixo nível: memória, registradores, convenção de chamada e uso de uma biblioteca em C a partir do Assembly.
 
----
+> E sendo sincero, porque sou fascinado por essa área e pelo Assembly em si.
 
-O projeto separa as responsabilidades entre:
-
-* **Assembly (NASM x86-64)**: lógica do jogo
-* **C (SDL2)**: janela, input e loop principal
-
-A lógica do jogo não depende da camada de renderização. O C apenas:
-
-* envia input
-* chama o update
-* lê o estado para renderizar
+<img src="./img/snake-game-teste.gif" width="400">
 
 ---
 
-## Estrutura do Projeto
+## Controles
 
-```text
-snake-game-c-asm
-├── asm/
-│   ├── state.asm        # estado global
-│   ├── snake.asm        # movimento da snake
-│   ├── food.asm         # geração e consumo de comida
-│   ├── collision.asm    # detecção de colisões
-│   └── game.asm         # orquestração do sistema
-├── include/
-│   ├── constants.h      # contrato de dados
-│   └── snake.h          # interface pública
-├── src/
-│   └── main.c           # SDL + loop principal
-├── Makefile
-└── README.md
-```
+| Tecla                    | Ação               |
+| ------------------------ | ------------------ |
+| Setas                    | mudar a direção    |
+| `P`                      | pausar e continuar |
+| `Esc` ou fechar a janela | sair               |
+
+## Regras
+
+- a partida termina ao bater na parede ou no próprio corpo
+- cada fruta aumenta a cobra em um segmento
+- a comida nunca nasce sobre a cobra
+- não é possível inverter a direção de uma vez
+- ao preencher todo o tabuleiro, a partida termina
 
 ---
 
-## Integração C <-> Assembly
-
-A comunicação entre as camadas é feita por:
-
-* headers compartilhados (`constants.h`, `snake.h`)
-* acesso direto ao mesmo bloco de memória
-
-Regras adotadas:
-
-* não existe duplicação de estado
-* Assembly é responsável pela lógica
-* C apenas consome e exibe o estado
-
----
-
-## Sobre o uso de C no projeto
-
-Parte do projeto foi implementada em C por limitação prática durante o desenvolvimento.
-
-* ainda estou no processo de aprendizado de Assembly
-* tudo o que foi feito em C, fazer em Assembly puro, seria significativamente mais complexo pra mim no momento, então escolhi usar C
-
-Decisão temporária:
-
-* Assembly -> lógica do jogo
-* C -> camada de suporte (janela, input e render)
-
----
-
-## Regras do sistema
-
-* posições devem estar dentro do grid
-* snake não pode atravessar paredes
-* snake não pode colidir com o próprio corpo
-* comida não pode nascer sobre a snake
-* direção não pode ser invertida diretamente
-
----
-
-## Como testar o jogo
+## Como executar
 
 ### Requisitos
 
-* GCC
-* NASM
-* SDL2
+- Linux x86-64 (também funciona no WSL com interface gráfica)
+- NASM, GCC, Make e SDL2
 
-### Build
-
-```bash
-make
-```
-
-### Execução
+No Ubuntu:
 
 ```bash
-make run
+sudo apt install build-essential nasm libsdl2-dev
 ```
 
- <img src="./img/snake-game-teste.gif" width="400">
+### Comandos
+
+| Comando         | O que faz                                       |
+| --------------- | ----------------------------------------------- |
+| `make`          | compila o jogo                                  |
+| `make run`      | compila e executa                               |
+| `make test`     | testa as regras do jogo                         |
+| `make test-sdl` | confere as constantes da SDL usadas no Assembly |
+| `make clean`    | remove os arquivos gerados                      |
 
 ---
 
-## Possíveis melhorias futuras
+## Estrutura
 
-* remover dependência de C (engine 100% Assembly)
-* adicionar game over na tela com opção de reiniciar / restart automático
-* suporte a diferentes tamanhos de grid
-* otimizar detecção de colisão
+```text
+snake-game-c-asm
+├── src/
+│   ├── main.asm         # janela e loop principal
+│   ├── input.asm        # teclado
+│   ├── render.asm       # desenho
+│   ├── game.asm         # regras de cada passo
+│   ├── snake.asm        # movimento e crescimento
+│   ├── food.asm         # sorteio e consumo da comida
+│   ├── collision.asm    # parede e corpo
+│   └── state.asm        # estado do jogo
+├── include/
+│   ├── state.inc        # layout do estado (Assembly)
+│   ├── view.inc         # medidas da janela
+│   ├── sdl.inc          # constantes da SDL
+│   ├── constants.h      # layout do estado (testes)
+│   └── snake.h          # funções testadas
+├── tests/
+│   ├── test_logic.c     # testes das regras
+│   ├── test_sdl.c       # conferência das constantes
+│   └── sdl_values.asm   # exporta as constantes do sdl.inc
+└── Makefile
+```
+
+---
+
+## Evolução do projeto
+
+A primeira versão tinha a interface e o loop em C, migração para Assembly foi feita aos poucos:
+
+1. organização do build e testes das regras
+2. correção de bugs
+3. refatoração para melhorar a leitura
+4. separação da interface em arquivos
+5. migração de um arquivo por vez, testando cada um
+
+---
+
+## Próximas melhorias
+
+- mostrar a tela de fim de jogo e permitir reiniciar
+- exibir a pontuação
+- ignorar a repetição de tecla na pausa
+- rodar os testes em CI
+- multiplayer local: duas cobras no mesmo teclado (WASD e setas), em que vence a maior pontuação
+
+---
+
+## Desafio: multiplayer em rede
+
+Permitir que dois jogadores na mesma rede joguem juntos, cada um em seu computador. Depende do multiplayer local e envolve:
+
+- comunicação por sockets a partir do Assembly
+- um computador como host, responsável pelas regras
+- protocolo para enviar teclas e estado
+- tratamento de atraso, perda de pacotes e desconexão
