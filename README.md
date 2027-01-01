@@ -54,7 +54,7 @@ sudo apt install build-essential nasm libsdl2-dev
 ## Estrutura
 
 ```text
-snake-game-c-asm
+snake-game-asm
 ├── src/
 │   ├── main.asm         # janela e loop principal
 │   ├── input.asm        # teclado
